@@ -2,6 +2,10 @@ package com.example.controller;
 
 import com.example.entity.Account;
 import com.example.service.AccountService;
+
+import com.example.entity.Message;
+import com.example.service.MessageService;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -19,10 +23,12 @@ import org.springframework.web.bind.annotation.*;
 public class SocialMediaController {
 
     private final AccountService accountService;
+    private final MessageService messageService;
 
     @Autowired
-    public SocialMediaController(AccountService accountService) {
+    public SocialMediaController(AccountService accountService, MessageService messageService) {
         this.accountService = accountService;
+        this.messageService = messageService;
     }
 
     @PostMapping("/register")
@@ -39,4 +45,15 @@ public class SocialMediaController {
 
         return ResponseEntity.ok(result); // 200 OK
     }
+
+    @PostMapping("/messages")
+    public ResponseEntity<Message> createMessage(@RequestBody Message message) {
+        Message result = messageService.createMessage(message);
+        return result == null
+            ? ResponseEntity.status(400).build()        //400 Bad Request
+            : ResponseEntity.ok(result);                //200 OK
+    }
+
+
+    
 }
