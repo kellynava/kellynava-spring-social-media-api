@@ -1,5 +1,11 @@
 package com.example.controller;
 
+import com.example.entity.Account;
+import com.example.service.AccountService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
 
 /**
  * TODO: You will need to write your own endpoints and handlers for your controller using Spring. The endpoints you will need can be
@@ -7,6 +13,30 @@ package com.example.controller;
  * where applicable as well as the @ResponseBody and @PathVariable annotations. You should
  * refer to prior mini-project labs and lecture materials for guidance on how a controller may be built.
  */
+
+@RestController
+@RequestMapping("/")
 public class SocialMediaController {
 
+    private final AccountService accountService;
+
+    @Autowired
+    public SocialMediaController(AccountService accountService) {
+        this.accountService = accountService;
+    }
+
+    @PostMapping("/register")
+    public ResponseEntity<Account> register(@RequestBody Account account) {
+        Account result = accountService.registerAccount(account);
+
+        if (result == null) {
+            return ResponseEntity.badRequest().build(); // 400
+        }
+
+        if (result.getAccountId() == null) {
+            return ResponseEntity.status(409).build(); // 409 conflict
+        }
+
+        return ResponseEntity.ok(result); // 200 OK
+    }
 }
